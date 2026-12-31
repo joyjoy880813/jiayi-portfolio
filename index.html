@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Huang Jia-Yi  / 黃家怡</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden; background: #141414;
+      font-family: "Times New Roman", "Georgia", "Songti TC", "PMingLiU", serif;
+    }
+    .stage {
+      position: relative; width: 100vw; height: 100vh;
+      background: url('s3.jpg') center center / cover no-repeat;
+      filter: contrast(1.06) brightness(0.92);
+    }
+    .stage::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle, transparent 48%, rgba(0,0,0,0.48) 100%);
+      pointer-events: none;
+    }
+    .nav-item {
+      position: fixed; z-index: 40; color: #ffffff; text-decoration: none;
+      letter-spacing: 0.06em; text-shadow: 2px 2px 0 rgba(0,0,0,0.85), 0 0 12px rgba(0,0,0,0.7);
+      transition: transform 0.2s ease, opacity 0.2s ease; cursor: pointer;
+    }
+    .nav-item:hover { opacity: 0.75; transform: scale(1.05); }
+    .title { top: 28px; left: 32px; font-size: clamp(26px, 3vw, 40px); font-style: italic; }
+    .top-right { top: 32px; right: 36px; font-size: clamp(18px, 1.8vw, 24px); letter-spacing: 0.12em; }
+    .bottom-right { bottom: 24px; right: 32px; display: flex; gap: 12px; position: fixed; z-index: 40; }
+    .icon-btn { position: static; font-size: 13px; padding: 6px 12px; background: rgba(20,20,20,0.75); border: 1px solid #f4efe6; border-radius: 50%; }
+    .creature {
+      position: fixed; z-index: 15; cursor: grab;
+      opacity: 0.88;
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,0.85));
+      animation: floatWobble 4.5s steps(8) infinite;
+    }
+    .creature:hover { filter: drop-shadow(0 16px 20px rgba(0,0,0,0.85)) brightness(1.06); z-index: 30; }
+    .creature:active { cursor: grabbing; animation: none; z-index: 35; }
+    @keyframes floatWobble {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      25% { transform: translateY(-8px) rotate(1deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+      75% { transform: translateY(-10px) rotate(-1deg); }
+    }
+    #m1 { left: 4%;  top: 16%;    width: 28vw; max-width: 400px; animation-delay: 0s; }
+    #m2 { left: 22%; bottom: 8%;  width: 30vw; max-width: 400px; animation-delay: -0.9s; }
+    #m3 { left: 41%; top: 18%;    width: 27vw; max-width: 300px; animation-delay: -1.8s; }
+    #m4 { left: 58%; bottom: 10%; width: 30vw; max-width: 300px; animation-delay: -2.7s; }
+    #m5 { right: 0.5%; top: 14%;    width: 50vw; max-width: 500px; animation-delay: -3.5s; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 100; justify-content: center; align-items: center; padding: 24px;
+    }
+   /* 所有彈窗的共通樣式：純白不透底 + 封底材質圖 */
+   /* 彈窗遮罩（讓彈窗置中並蓋住背景） */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    /* 所有彈窗的共通樣式：純白不透底 + 封底材質圖 */
+    .modal-content {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      color: #161616;
+      max-width: 580px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 38px 34px;
+      border: 2px solid #161616;
+      box-shadow: 10px 10px 0 rgba(0,0,0,0.55);
+      font-size: 15px;
+      line-height: 1.75;
+      user-select: text;
+    }
+
+    /* 疊在白底上的封底材質圖（透明度調低） */
+    .modal-content::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('s3.jpg') center center / cover no-repeat;
+      opacity: 0.43;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 確保文字與按鈕都浮在材質圖上面 */
+    .modal-content > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .modal-title { font-size: 22px; margin-bottom: 6px; font-weight: bold; }
+    .modal-meta { font-size: 12px; color: #555; margin-bottom: 16px; letter-spacing: 0.05em; }
+    .close-btn { position: absolute; top: 12px; right: 16px; cursor: pointer; font-size: 22px; z-index: 2; }
+
+    /* WORK 清單與返回按鈕樣式 */
+    .work-list { list-style: none; margin-top: 12px; padding: 0; }
+    .work-item {
+      padding: 10px 0;
+      margin-bottom: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .work-item:hover { opacity: 0.65; transform: translateX(4px); }
+    .work-item-title { font-weight: bold; font-size: 16px; }
+    .work-item-meta { font-size: 12px; color: #555; margin-top: 2px; }
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #444;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .back-btn:hover { color: #000; }
+.back-btn:hover { color: #000; }
+
+    /* 👇 把剛剛的靠右 CSS 貼在這裡 */
+    #works {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    #works .modal-content {
+      height: 100vh;
+      max-height: 100vh;
+      max-width: 420px;
+      border: none;
+      border-left: 2px solid #161616;
+      box-shadow: -8px 0 24px rgba(0,0,0,0.45);
+      animation: slideInRight 0.35s ease-out;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.6; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+/* ===== 日惹（work2）滿版單排橫向瀏覽：透出封面 + 緊貼循環 + 點擊放大 ===== */
+    #work2 {
+      padding: 0;
+      background: rgba(20, 20, 20, 0.55); /* 壓暗但保持透光 */
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* 疊在底下的封面背景圖（低透明度） */
+    #work2::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('s3.jpg') center center / cover no-repeat;
+      opacity: 0.28; /* 想更透把 0.28 調高，想更暗調低 */
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .jogja-header {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      right: 24px;
+      z-index: 120;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .jogja-header > * { pointer-events: auto; }
+    .jogja-header .sketch-back-btn { position: static; }
+
+    .jogja-title-badge {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+    }
+
+    /* 正中間一條橫向緊貼的軌道 */
+    .jogja-track {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 6px; /* 緊貼的小間距，想完全無縫貼齊就改成 0 */
+      padding: 0 10vw;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .jogja-track::-webkit-scrollbar { display: none; }
+
+    /* 縮小預覽的單張卡片 */
+    .jogja-slide {
+      flex: 0 0 auto;
+      width: 280px; /* 預覽縮圖寬度，想更小改 220px */
+      display: flex;
+      flex-direction: column;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .jogja-slide:hover {
+      transform: scale(1.03);
+      z-index: 5;
+    }
+
+    .jogja-slide img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      display: block;
+      background: #222;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 縮圖底下的簡短文字 */
+    .jogja-caption {
+      margin-top: 8px;
+      padding: 0 2px;
+      color: #f0ece3;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+      user-select: text;
+    }
+    .jogja-caption-num {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.12em;
+    }
+    .jogja-caption-title {
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+    }
+    .jogja-caption-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(240, 236, 227, 0.8);
+      margin-top: 2px;
+    }
+
+    /* 左右箭頭按鈕 */
+    .jogja-nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 125;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.68);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .jogja-nav-btn:hover { background: rgba(0, 0, 0, 0.92); }
+    .jogja-prev { left: 20px; }
+    .jogja-next { right: 20px; }
+
+    /* 點開個別照片放大的燈箱 */
+   /* ===== 日惹各空間的「滿版獨立介紹頁面」 ===== */
+    .jogja-page {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: #f4f1ea; /* 溫暖紙感底色，想改深色就換 #141414 */
+      color: #161616;
+      overflow-y: auto;    /* 內容很長可以往下捲動 */
+      user-select: text;   /* 方便讀者選取文字 */
+    }
+
+    /* 疊一層淡淡的封面材質圖 */
+    .jogja-page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('s3.jpg') center center / cover no-repeat;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .jogja-page-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;    /* 內文排版寬度，居中很好讀 */
+      margin: 0 auto;
+      padding: 88px 28px 120px;
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    .jogja-page-back {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 230;
+      background: rgba(20, 20, 20, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 6px 14px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .jogja-page-back:hover { background: #000; }
+
+    .jogja-page-title {
+      font-size: clamp(26px, 3.2vw, 38px);
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .jogja-page-meta {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 32px;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #bbb;
+      padding-bottom: 16px;
+    }
+    .jogja-page-inner p {
+      margin-bottom: 20px;
+    }
+    .jogja-page-inner img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 28px 0 8px;
+      border: 1px solid #ccc;
+    }
+    .jogja-img-note {
+      font-size: 12.5px;
+      color: #666;
+      margin-bottom: 28px;
+    }
+/* ===== 速寫滿版瀑布流牆 ===== */
+    #work3 {
+      padding: 0;
+      background: #141414; /* 底色深黑，圖片間不露白 */
+      display: none;
+    }
+
+    .sketch-grid {
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;    /* 圖片超過一頁時可以往下捲動 */
+      column-count: 6;     /* 一排顯示幾欄（螢幕寬可改 7 或 8，窄可改 4） */
+      column-gap: 0;       /* 0 = 完全無縫貼齊 */
+      background: #141414;
+    }
+
+    .sketch-grid {
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-auto-rows: 120px;
+      gap: 0;
+      background: #141414;
+    }
+
+    .sketch-grid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .sketch-grid img:hover {
+      filter: brightness(1.12);
+      position: relative;
+      z-index: 2;
+      transform: scale(1.03);
+    }
+
+    /* 浮在左上角的返回按鈕 */
+    .sketch-back-btn {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 6px 14px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .sketch-back-btn:hover { background: rgba(0, 0, 0, 0.92); }
+
+    /* ===== 點擊後放大的燈箱層 ===== */
+    #sketchLightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.78); /* 背景壓暗，隱約看得到後面的牆 */
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    #sketchLightbox img {
+      max-width: 92vw;
+      max-height: 92vh;
+      object-fit: contain;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0.4; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+/* 隱藏系統原本的滑鼠 */
+    body, html, a, .nav-item, .work-item, .creature, .close-btn, .sketch-back-btn, .jogja-nav-btn {
+      cursor: none !important;
+    }
+
+    /* 跟著滑鼠跑的自訂大圖片 */
+    #customCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 80px;        /* 👈 這裡隨便你調大小！例如 100px、150px、200px */
+      height: auto;
+      pointer-events: none; /* 超重要：讓點擊可以穿透圖片，不會擋到按鈕 */
+      z-index: 99999;      /* 永遠浮在最上層 */
+      transform: translate(-50%, -50%); /* 讓圖片正中心對準點擊處 */
+    }
+/* ===== 怪獸專用：籤詩橫向長方形 + 英文橫排 ===== */
+    #monster1 .modal-content,
+    #monster2 .modal-content,
+    #monster3 .modal-content,
+    #monster4 .modal-content,
+    #monster5 .modal-content {
+      width: 520px;
+      max-width: 90vw;
+      min-height: 240px;
+      max-height: 80vh;
+      padding: 36px 44px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+      border: 1.5px solid #161616;
+      outline: 1px solid #161616;
+      outline-offset: -8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    #monster1 .modal-title,
+    #monster2 .modal-title,
+    #monster3 .modal-title,
+    #monster4 .modal-title,
+    #monster5 .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      margin: 0 0 10px;
+      padding: 0 0 10px;
+      border-bottom: 1px solid #161616;
+      width: 100%;
+    }
+
+    #monster1 .modal-meta,
+    #monster2 .modal-meta,
+    #monster3 .modal-meta,
+    #monster4 .modal-meta,
+    #monster5 .modal-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      color: #555;
+      width: 100%;
+    }
+
+    #monster1 .modal-content p,
+    #monster2 .modal-content p,
+    #monster3 .modal-content p,
+    #monster4 .modal-content p,
+    #monster5 .modal-content p {
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      text-align: center;
+      margin: 0;
+    }
+/* 全站動態底片顆粒（隨機亂跳 + 微弱閃爍） */
+    body::after {
+      content: "";
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='silverGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.8' intercept='-0.4'/%3E%3CfeFuncG type='linear' slope='1.8' intercept='-0.4'/%3E%3CfeFuncB type='linear' slope='1.8' intercept='-0.4'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23silverGrain)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      animation: filmGrain 0.75s steps(1) infinite;
+    }
+
+    @keyframes filmGrain {
+      0%   { transform: translate(0, 0) scale(1);          opacity: 0.21; }
+      12%  { transform: translate(-15%, -10%) scale(1.05); opacity: 0.18; }
+      25%  { transform: translate(-22%, 14%) scale(0.98);  opacity: 0.24; }
+      37%  { transform: translate(12%, -20%) scale(1.04);  opacity: 0.19; }
+      50%  { transform: translate(-8%, 24%) scale(1.02);   opacity: 0.23; }
+      62%  { transform: translate(20%, 6%) scale(0.96);    opacity: 0.18; }
+      75%  { transform: translate(-18%, 8%) scale(1.06);   opacity: 0.22; }
+      87%  { transform: translate(14%, -14%) scale(1.01);  opacity: 0.20; }
+      100% { transform: translate(6%, -18%) scale(1);      opacity: 0.21; }
+    }
+
+/* 三張小圖水平置中並排 */
+#jogjaTrack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  overflow: visible;
+}
+
+/* 滑鼠移過去時的放大效果 */
+.jogja-slide {
+  position: relative;
+  transition: transform 0.35s ease;
+  cursor: pointer;
+}
+
+.jogja-slide:hover {
+  transform: scale(2.0);
+  z-index: 10;
+}
+
+
+/* ===== 01. Resonance 全螢幕三排頁面 ===== */
+    #work1 {
+      padding: 0;
+      background: rgba(20, 20, 20, 0.72);
+      backdrop-filter: blur(2px);
+      display: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    #work1::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('s3.jpg') center center / cover no-repeat;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .resonance-page {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 84px 24px 64px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .loop-wrapper {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .loop-track {
+      display: flex;
+      width: max-content;
+      gap: 14px;
+      animation: res-scroll-left 100s linear infinite;
+    }
+    .loop-track.reverse {
+      animation: res-scroll-right 120s linear infinite;
+    }
+    .loop-wrapper:hover .loop-track {
+      animation-play-state: paused;
+    }
+    .loop-track img {
+      width: 220px;        /* 覺得不夠小可以再改 180px */
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    @keyframes res-scroll-left {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes res-scroll-right {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .rows-caption {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #f0ece3;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+      margin-top: -8px;
+      text-align: center;
+      user-select: text;
+    }
+    .video-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .video-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+    .video-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .video-title {
+      font-size: 13px;
+      color: #f0ece3;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+      user-select: text;
+    }
+    @media (max-width: 768px) {
+      .video-row { grid-template-columns: 1fr; }
+      .loop-track img { width: 170px; }
+    }
+
+/* 包住「左箭頭 + 輪播 + 右箭頭」的外框 */
+    .loop-row-container {
+      position: relative;
+      width: 100%;
+    }
+
+    /* 讓外框可以平滑橫向捲動（並隱藏捲軸） */
+    .loop-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .loop-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 左右箭頭按鈕 */
+    .res-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .res-nav-btn:hover {
+      background: rgba(0, 0, 0, 0.95);
+    }
+    .res-prev { left: 8px; }
+    .res-next { right: 8px; }
+
+/* 左側固定 16:9 比例、可內部捲動的文字框 */
+    .scroll-text-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;        /* 跟右邊 YouTube 影片完全一樣的大小 */
+      overflow-y: auto;            /* 超過範圍只在框內上下捲動 */
+      padding: 20px 24px;
+      box-sizing: border-box;
+      background-color: rgba(0, 0, 0, 0.72);
+      color: #f0ece3;
+      font-size: 14px;
+      line-height: 1.75;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      user-select: text;           /* 讓訪客可以選取文字 */
+    }
+    .scroll-text-box p {
+      margin-bottom: 14px;
+    }
+    .scroll-text-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .scroll-text-box::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .scroll-text-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+    }
+    .scroll-text-box::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+  </style>
+</head>
+<body>
+<img id="customCursor" src="cursor.png" alt="">
+  <div class="stage">
+    <a class="nav-item title" href="index.html">Huang Jia-Yi </a>
+    <div class="top-right" style="position: fixed; z-index: 40; display: flex; gap: 28px;">
+  <div class="nav-item" style="position: static;" onclick="openModal('works')">WORK</div>
+  <div class="nav-item" style="position: static;" onclick="openModal('about')">ABOUT</div>
+</div>
+    <img id="m1" class="creature" src="m1.png" alt="怪獸 1" data-modal="monster1" draggable="false">
+    <img id="m2" class="creature" src="m2.png" alt="怪獸 2" data-modal="monster2" draggable="false">
+    <img id="m3" class="creature" src="m3.png" alt="怪獸 3" data-modal="monster3" draggable="false">
+    <img id="m4" class="creature" src="m4.png" alt="怪獸 4" data-modal="monster4" draggable="false">
+    <img id="m5" class="creature" src="m5.png" alt="怪獸 5" data-modal="monster5" draggable="false">
+    <div class="bottom-right">
+      <a class="nav-item icon-btn" href="https://www.instagram.com/aaaa_qqqq00/" target="_blank" rel="noopener noreferrer">IG</a>
+      <div class="nav-item icon-btn" onclick="openModal('contact')">@</div>
+    </div>
+  </div>
+<div id="works" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">WORK</div>
+      <div class="modal-meta">Selected Works & Projects</div>
+      <ul class="work-list">
+        <li class="work-item" onclick="openModal('work1')">
+          <div class="work-item-title">01. Resonance</div>
+          <div class="work-item-meta">2026–2027 ｜ 35mm 	film、stop motion animation</div>
+        </li>
+        <li class="work-item" onclick="openModal('work2')">
+          <div class="work-item-title">02. Yogyakarta — Spatial Project</div>
+          <div class="work-item-meta">2025 ｜ Residencies & Public Projects</div>
+        </li>
+        <li class="work-item" onclick="openModal('work3')">
+          <div class="work-item-title">03. Sketching Practices</div>
+          <div class="work-item-meta">2024-2026 ｜ Drawing Maps</div>
+        </li>
+        <li class="work-item" onclick="openModal('work4')">
+          <div class="work-item-title">04. Writing</div>
+          <div class="work-item-meta">2025 ｜ Art Review</div>
+        </li>
+        </li>
+      </ul>
+    </div>
+  </div>
+<div id="work3" class="modal">
+    <div class="sketch-back-btn" onclick="openModal('works')">← 返回 WORK</div>
+    <div class="sketch-grid" id="sketchGrid">
+      <img src="sk1.jpg" alt="速寫 1" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk2.jpg" alt="速寫 2" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk3.jpg" alt="速寫 3" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk4.jpg" alt="速寫 4" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk5.jpg" alt="速寫 5" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk6.jpg" alt="速寫 6" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk7.jpg" alt="速寫 7" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk8.jpg" alt="速寫 8" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk9.jpg" alt="速寫 9" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk10.jpg" alt="速寫 10" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk11.jpg" alt="速寫 11" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk12.jpg" alt="速寫 12" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk13.jpg" alt="速寫 13" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk14.jpg" alt="速寫 14" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk15.jpg" alt="速寫 15" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk16.jpg" alt="速寫 16" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk17.jpg" alt="速寫 17" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk18.jpg" alt="速寫 18" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk19.jpg" alt="速寫 19" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk20.jpg" alt="速寫 20" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk21.jpg" alt="速寫 21" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk22.jpg" alt="速寫 22" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk23.jpg" alt="速寫 23" loading="lazy" decoding="async" onclick="zoomSketch(this.src)"> 
+      <img src="sk24.jpg" alt="速寫 24" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk25.jpg" alt="速寫 25" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk26.jpg" alt="速寫 26" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk27.jpg" alt="速寫 27" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk28.jpg" alt="速寫 28" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk29.jpg" alt="速寫 29" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk30.jpg" alt="速寫 30" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="s5.jpg" alt="速寫 31" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk31.jpg" alt="速寫 32" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk32.jpg" alt="速寫 33" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk33.jpg" alt="速寫 34" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk34.jpg" alt="速寫 35" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk35.jpg" alt="速寫 36" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk36.jpg" alt="速寫 37" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk37.jpg" alt="速寫 38" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk38.jpg" alt="速寫 39" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk39.jpg" alt="速寫 40" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk40.jpg" alt="速寫 41" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk41.jpg" alt="速寫 42" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk4.jpg" alt="速寫 4" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk47.jpg" alt="速寫 48" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk21.jpg" alt="速寫 21" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk42.jpg" alt="速寫 43" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk43.jpg" alt="速寫 44" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk44.jpg" alt="速寫 45" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk31.jpg" alt="速寫 32" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk23.jpg" alt="速寫 23" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk12.jpg" alt="速寫 12" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk4.jpg" alt="速寫 4" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk16.jpg" alt="速寫 16" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk30.jpg" alt="速寫 30" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk45.jpg" alt="速寫 46" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+      <img src="sk5.jpg" alt="速寫 5" loading="lazy" decoding="async" onclick="zoomSketch(this.src)">
+  </div>
+</div>
+
+
+  <div id="sketchLightbox" onclick="closeSketchLightbox()">
+    <img id="sketchLightboxImg" src="" alt="放大速寫">
+  </div>
+  <div id="about" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">黃家怡 / Huang Jia-Yi </div>
+      <div class="modal-meta">Animation · Art History · Sound</div>
+      <p>1999 年出生於臺灣，現居臺北，就讀於國立臺北藝術大學，雙主修藝術史與視覺文化及動畫。研究關注視覺與聲音技術、記譜與書寫；創作則以逐格動畫為主要媒材。作品曾入圍法國安錫國際動畫影展 Mifa Campus Student Pitch，內容聚焦於視覺和聲音的考古，探討過去的技術如何成為我們想像未來的方式。
+      <p style="margin-top: 16px;">Born in Taiwan in 1999 and currently based in Taipei, Huang Jia-Yi is pursuing a double major in Art History and Visual Culture and Animation at Taipei National University of the Arts (TNUA). Her research focuses on visual and sound technologies as well as notation and writing, while her artistic practice centers primarily on stop-motion animation. Shortlisted for the Mifa Campus Student Pitch at the Annecy International Animation Film Festival, her work explores the archaeology of sound—examining how past technologies shape the ways we imagine the future.</p>
+    </div>
+  </div>
+
+<!-- Email 小視窗 -->
+  <div id="contact" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 380px; text-align: center;">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Email</div>
+      <p style="margin: 18px 0 22px; font-size: 16px; letter-spacing: 0.04em; user-select: text;">
+        joyjoy880813@gmail.com
+      </p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button id="copyEmailBtn" onclick="copyEmail()" style="background: #161616; color: #fff; border: 1px solid #161616; padding: 8px 18px; font-size: 13px; letter-spacing: 0.06em; cursor: pointer;">
+          Copy Email
+        </button>
+        <a href="mailto:joyjoy880813@gmail.com" style="display: inline-block; border: 1px solid #161616; padding: 8px 18px; text-decoration: none; color: #161616; font-size: 13px; letter-spacing: 0.06em;">
+          Open Mail ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="work1" class="modal">
+    <div class="jogja-header">
+      <div class="sketch-back-btn" onclick="openModal('works')">← back</div>
+      <div class="jogja-title-badge">01. Resonance (2026–2027)</div>
+    </div>
+
+    <div class="resonance-page">
+     <!-- 1. 上排（可自動 Loop + 按左右箭頭快速滑動） -->
+      <div class="loop-row-container">
+        <div class="res-nav-btn res-prev" onclick="scrollResRow('resRow1', -1)">←</div>
+        <div class="res-nav-btn res-next" onclick="scrollResRow('resRow1', 1)">→</div>
+        <div class="loop-wrapper" id="resRow1">
+          <div class="loop-track">
+            <img src="res1.jpg" alt="Resonance still 1" onclick="zoomSketch(this.src)">
+            <img src="res2.jpg" alt="Resonance still 2" onclick="zoomSketch(this.src)">
+            <img src="res3.jpg" alt="Resonance still 3" onclick="zoomSketch(this.src)">
+            <img src="res4.jpg" alt="Resonance still 4" onclick="zoomSketch(this.src)">
+            <img src="res5.jpg" alt="Resonance still 5" onclick="zoomSketch(this.src)">
+            <!-- 重複一組做無縫 loop -->
+            <img src="res1.jpg" alt="Resonance still 1" onclick="zoomSketch(this.src)">
+            <img src="res2.jpg" alt="Resonance still 2" onclick="zoomSketch(this.src)">
+            <img src="res3.jpg" alt="Resonance still 3" onclick="zoomSketch(this.src)">
+            <img src="res4.jpg" alt="Resonance still 4" onclick="zoomSketch(this.src)">
+            <img src="res5.jpg" alt="Resonance still 5" onclick="zoomSketch(this.src)">
+          </div>
+        </div>
+      </div>
+
+
+<!-- 上排文字 -->
+      <div class="rows-caption">
+        Film Stills — Shot on 35mm B&W film
+      </div>
+
+      <!-- 2. 中排（可自動反向 Loop + 按左右箭頭快速滑動） -->
+      <div class="loop-row-container">
+        <div class="res-nav-btn res-prev" onclick="scrollResRow('resRow2', -1)">←</div>
+        <div class="res-nav-btn res-next" onclick="scrollResRow('resRow2', 1)">→</div>
+        <div class="loop-wrapper" id="resRow2">
+          <div class="loop-track reverse">
+           
+            <img src="res6.jpg" alt="Resonance still 6" onclick="zoomSketch(this.src)">
+            <img src="res7.jpg" alt="Resonance still 7" onclick="zoomSketch(this.src)">
+            <img src="res8.jpg" alt="Resonance still 8" onclick="zoomSketch(this.src)">
+            <img src="res9.jpg" alt="Resonance still 9" onclick="zoomSketch(this.src)">
+            <img src="res10.jpg" alt="Resonance still 10" onclick="zoomSketch(this.src)">
+            <img src="res11.jpg" alt="Resonance still 11" onclick="zoomSketch(this.src)">
+            <!-- 重複一組做無縫 loop -->      
+            <img src="res6.jpg" alt="Resonance still 6" onclick="zoomSketch(this.src)">
+            <img src="res7.jpg" alt="Resonance still 7" onclick="zoomSketch(this.src)">
+            <img src="res8.jpg" alt="Resonance still 8" onclick="zoomSketch(this.src)">
+            <img src="res9.jpg" alt="Resonance still 9" onclick="zoomSketch(this.src)">
+            <img src="res10.jpg" alt="Resonance still 10" onclick="zoomSketch(this.src)"> 
+            <img src="res11.jpg" alt="Resonance still 11" onclick="zoomSketch(this.src)">
+          </div>
+        </div>
+      </div>
+
+      <!-- 上兩排統一文字 -->
+      <div class="rows-caption">
+       Production Stills
+      </div>
+
+      <!-- 3. 下排（左邊文字框 + 右邊 YouTube） -->
+      <div class="video-row">
+        <!-- 左邊：固定大小可捲動文字框 -->
+        <div class="video-card">
+          <div class="scroll-text-box">
+            <p>This is a story about the phonograph. When the phonograph was first invented, people always believed that a soul lived inside it—how else could it emit so many sounds? Imagining technology in human form and as possessing intelligence is not a fear that only emerged with the development of artificial intelligence. In past moments of technological advancement, such as during periods of rapid industrial growth, retro or dark imaginations always accompanied the ways people envisioned the future. Just as steampunk serves as an important imaginative medium linking the past and the future in media history, I explore how these intriguing anecdotes from the history of sound can serve as a non-linear way to explore technology. Therefore, I depict the story of a conductor: familiar with and skilled at orchestrating all kinds of sounds, his soul is chosen by mysterious angels to be sacrificed to the phonograph. As the ritual slowly unfolds, the conductor discovers even more, and far stranger, secrets about this technology... This work is supported by a grant from the National Culture and Arts Foundation (NCAF) and is currently in production. The project proposal was also shortlisted for the Mifa Student Pitch at the 2026 Annecy International Animation Film Festival, where it was shared in Annecy that same year.</p>
+           
+          </div>
+          <div class="video-title"></div>
+        </div>
+
+        <!-- 右邊：YouTube 影片 -->
+        <div class="video-card">
+          <div class="video-box">
+            <iframe src="https://www.youtube.com/embed/Vte4Cjb9Q-c" allowfullscreen></iframe>
+          </div>
+          <div class="video-title"></div>
+        </div>
+      </div>
+
+        
+    </div>
+  </div>
+  <div id="work2" class="modal">
+    <div class="jogja-header">
+      <div class="sketch-back-btn" onclick="openModal('works')">← back</div>
+      <div class="jogja-title-badge">02. Yogyakarta — Spatial Project (2025)</div>
+    </div>
+
+    <div class="jogja-nav-btn jogja-prev" onclick="scrollJogja(-1)">←</div>
+    <div class="jogja-nav-btn jogja-next" onclick="scrollJogja(1)">→</div>
+
+    <div class="jogja-track" id="jogjaTrack">
+      <div class="jogja-slide" data-page="jogjaPage1">
+        <img src="yg1.jpg" alt="日惹 1" loading="lazy">
+        <div class="jogja-caption">
+          <div class="jogja-caption-num"></div>
+          <div class="jogja-caption-title">Yogyakarta: City, Site, and Independent Art Spaces</div>
+          <div class="jogja-caption-desc"></div>
+        </div>
+      </div>
+
+      <div class="jogja-slide" data-page="jogjaPage2">
+        <img src="fg1.jpg" alt="日惹 2" loading="lazy">
+        <div class="jogja-caption">
+          <div class="jogja-caption-num"></div>
+          <div class="jogja-caption-title">A City in Circulation: Architecture, Air, and Moving Image in Yogyakarta</div>
+         
+        </div>
+      </div>
+
+      <div class="jogja-slide" data-page="jogjaPage3">
+        <img src="mu.jpg" alt="日惹 3" loading="lazy">
+        <div class="jogja-caption">
+          <div class="jogja-caption-num"></div>
+          <div class="jogja-caption-title">Sonic Map of Yogyakarta</div>
+          <div class="jogja-caption-desc"><a href="index.html" style="color:#e0b878;"></a></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+ 
+<!-- 日惹單張放大燈箱 -->
+  <div id="jogjaLightbox" onclick="closeJogjaLightbox()">
+    <img id="jogjaLightboxImg" src="" alt="日惹放大圖">
+    <div id="jogjaLightboxCaption" onclick="event.stopPropagation()">
+      <div id="jogjaLightboxTitle"></div>
+      <div id="jogjaLightboxDesc"></div>
+    </div>
+  </div>
+
+<!-- 第 1 個空間的滿版介紹頁面 -->
+  <div id="jogjaPage1" class="jogja-page">
+    <div class="jogja-page-back" onclick="closeJogjaPage()">← back</div>
+    <div class="jogja-page-inner">
+      <div class="jogja-page-title">Yogyakarta: City, Site, and Independent Art Spaces</div>
+      <div class="jogja-page-meta">2025 ｜ Yogyakarta   </div>
+      <div class="jogja-page-meta">Text & Photography by HUANG Jia-Yi </div>
+      <img src="yg1.jpg" alt="空間照片 1" style="width: 45%; height: auto; display: block; margin: 20px auto;">
+      <div class="jogja-img-note" style="text-align: center;">A question on the possibility of writing: how is art history written (spoken)? — Beginning with the art collectives and clusters of urban Yogyakarta.</div>
+      <p>During the international exchange initiative Share Campus, I spent time in Yogyakarta, Indonesia, engaging in a site-based practice of fieldwork, writing, and art-making alongside local artists and Swiss practitioners. Anchored at Galeri Lorong, an independent art space on the outskirts of the city, the program unfolded in an environment far removed from the conventional white-cube gallery. Functioning instead as an everyday gathering site—where conversations, lingering, and self-organized events routinely blur the boundary between life and practice—the space exemplifies a broader local logic. As its director noted in conversation, Indonesia’s contemporary art ecosystem is largely sustained through informal networks of gathering and collectivity. Scattered across the urban fabric, these independent spaces operate not merely as containers for exhibition, but as vital nodes where art, daily life, citizens, and the city intersect.</p>
+      <img src="gg1.jpg" alt="空間照片 2" style="width: 45%; height: auto; display: block; margin: 20px auto;">
+      <div class="jogja-img-note" style="text-align: center;">Balai Bambu Mawar, located in the Pakuncen neighborhood along the Winongo riverbank on the western side of Yogyakarta, built by the local residents' organization Paguyuban Kalijawi. Functioning as a site for community meetings and collective learning, this bamboo pavilion displays two signs side by side beneath its eaves—a blue-and-white notice marking evening study hours (19:00–21:00) and a red-and-white rule requiring visitors to report (1×24 hours)—designating it as a lived space governed autonomously by the neighborhood.</div>
+      <p>Through exchanges and on-site conversations with local spaces and communities, we moved from the independent gallery toward the Winongo riverbank on the western side of the city, entering the everyday setting of the Pakuncen neighborhood. It was precisely through these visits and conversations that a central observation began to emerge: sites scattered across the city are themselves a vital method in Indonesian artistic practice. This form of community sustained through self-built space can be traced in Yogyakarta to the work of Catholic priest and architect Romo Mangun (Y.B. Mangunwijaya, 1929–1999) along another river, Kali Code, between 1983 and 1985—facing threats of forced eviction under municipal beautification campaigns, he moved into the informal settlement to live alongside residents, working with them to remodel their homes using bamboo and local craftsmanship and ultimately preserving the community through resistance. Although situated along different riverbanks, this spatial method of in-situ preservation and autonomous organization has evidently become a way of life for Yogyakarta’s riverside communities. During the day’s talks and discussions, the introduction of Indung Braga Berjaga (Braga Mothers Alert)—a public theater project from Bandung in which a local art collective invites women flood survivors to transform everyday disaster-preparedness knowledge into collective bodily exercises and public performance—further extended this conversation. Here, through everyday co-presence, spatial sharing, and collective organization, art renegotiates how people coexist with the city.</p>
+      <img src="gg2.jpg" alt="空間照片 3" style="width: 45%; height: auto; display: block; margin: 20px auto;">
+      <div class="jogja-img-note" style="text-align: center;">Inside Taring Padi’s studio. The collective frequently works with accessible, portable media—such as large-scale banners, signboards, woodcut prints, and cardboard puppets (wayang kardus)—allowing their visual language to move directly onto the streets and into protest sites.</div>
+      <p>We also visited Taring Padi, an art collective based on the southern outskirts of Yogyakarta. Active since Indonesia’s democratic transition in 1998, the group has long engaged in social movements through woodcut prints, posters, banners, and street puppetry. Its members told us that “gathering” and “resistance” are themselves their working methods. Carving woodblocks together, discussing current affairs, and preparing props for the streets—art and activism are virtually one and the same.
+
+In 2022, Taring Padi was invited to participate in documenta fifteen in Kassel, Germany, where parts of their work sparked international controversy and led to its removal. Returning to their everyday base makes it even clearer: created originally for the streets and for protest, these collective works exert their true power within the communities and contexts from which they emerge—a mode of viewing and experience very different from that of a museum exhibition.</p>
+      <img src="gg3.jpg" alt="空間照片 4" style="width: 45%; height: auto; display: block; margin: 20px auto;">
+      <div class="jogja-img-note" style="text-align: center;">Inside Royal Ink Studio</div>
+      <p>Located within the orbit of the Indonesia Institute of the Arts Yogyakarta (ISI Yogyakarta), Royal Ink Studio sits in the Kasihan area on the southern edge of the city, where many art students and recent graduates rent shared spaces and set up studios around the campus, gradually forming a cluster of young practitioners. For those working here, the studio is a node where peers gather daily, support one another, and transition from art school into independent practice.
+
+Looking back across these sites in Yogyakarta—from the independent space Galeri Lorong and the resident-run bamboo pavilion along the Winongo riverbank, to Taring Padi’s collective street resistance and the peer-driven studios closely tied to the art academy—it becomes clear that, as noted in the opening slide, contemporary art in Yogyakarta is not a top-down practice driven by a single institution or museum. Instead, it is sustained largely through these scattered urban and community nodes, where gathering, everyday life, and art-making continually take place.</p>
+    </div>
+  </div>
+
+  <!-- 第 2 個空間的滿版介紹頁面 -->
+  <div id="jogjaPage2" class="jogja-page">
+    <div class="jogja-page-back" onclick="closeJogjaPage()">← back</div>
+    <div class="jogja-page-inner">
+      <div class="jogja-page-title">A City in Circulation: Architecture, Air, and Moving Image in Yogyakarta</div>
+      <div class="jogja-page-meta">2025 ｜ Yogyakarta </div>
+     
+      <img src="yg2.jpg" alt="空間照片 2"style="width: 40%; height: auto; display: block; margin: 20px auto;">
+      <div class="jogja-img-note" style="text-align: center;">Profile: Yogyakarta, City of Philosophy, a book on Yogyakarta’s urban layout and history.</div>
+      <p>For our project at Galeri Lorong, we shifted our focus directly to Yogyakarta’s architecture and urban structure. Rather than relying on sealed volumes that separate inside from outside, local buildings tend to favor open, permeable layouts and corridors that allow air and light to move through in response to the tropical climate. This spatial condition—built around circulation and flow—made us curious about how the city operates through its architectural boundaries and ventilation, prompting us to examine its urban history and speak with a local architect.</p>
+
+<!-- 兩張圖平行並排 -->
+<div style="display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin: 20px 0;">
+  
+  <!-- 左邊的圖 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="fg2.jpg" alt="空間照片 2" style="width: 100%; height: auto; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;">Layered wooden windows, louvers, and clerestories open the interior to light and air.</div>
+  </div>
+
+  <!-- 右邊的圖（記得換掉下面的檔名和圖說） -->
+  <div style="flex: 1; text-align: center;">
+    <img src="fg4.jpg" alt="空間照片 3" style="width: 100%; height: auto; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;">A wide brick opening with overhead blinds filters harsh sun while keeping airflow open between courtyard and interior.</div>
+  </div>
+</div>
+    <p>We noticed the distinct role that windows and openings play as mediators in Indonesian architecture and urban life. Rather than relying on sealed glass barriers that strictly separate inside from outside, the extensive use of wooden frames, louvers, and doorless brick walls not only regulates the hot-humid climate and light, but also maintains a semi-open relationship between the interior, the street, and the courtyard.
+
+Conversations with the architect and local artists also gave us a clearer sense of the neighborhood surrounding Galeri Lorong: the village of Tirtonirmolo in Kasihan, Bantul Regency. According to our discussions and local oral history, Kasihan derives from the Javanese word Kasih (love), linked to stories of Princess Rara Kasihan and Ki Ageng, while Tirtonirmolo combines tirto (water), nir (free from), and molo (disease), referring to pure, healing spring water. Like the open windows and passages of the space itself, these local memories persist outside formal archives—passed down by word of mouth, remaining open to the air, people, and everyday life around them.</p>
+
+<div style="margin: 28px 0;">
+  <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+    <iframe 
+      src="https://www.youtube.com/embed/YydoU0LYW7I" 
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" 
+      allowfullscreen>
+    </iframe>
+  </div>
+  <div class="jogja-img-note" style="text-align: center; margin-top: 8px;">
+    project at Galeri Lorong, 2026 | Video, 4:46 | Galeri Lorong, Yogyakarta
+  </div>
+</div>
+
+
+<p>In this city, walls are rarely just about drawing boundaries; more often, they are opened to let wind, sound, and unfamiliar stories pass through. The observations and video work gathered in Yogyakarta feel less like a conclusion and more like an opening question: in another city, under a different climate, how else do the city and its spaces open themselves to people?</p>
+    </div>
+  </div>
+
+  <!-- 第 3 個空間的滿版介紹頁面 -->
+  <div id="jogjaPage3" class="jogja-page">
+    <div class="jogja-page-back" onclick="closeJogjaPage()">← back</div>
+    <div class="jogja-page-inner">
+      <div class="jogja-page-title">Sonic Map of Yogyakarta</div>
+      <div class="jogja-page-meta">2025 ｜ Yogyakarta </div>
+      <p>Alongside its architecture and spaces, Yogyakarta’s underground and independent music scene is just as open. During our two-week stay, I came across different corners of the city’s sonic life—from Yes No Shop, an independent label hub centered on free sharing, to Arcadaz, which brings electronic music and exhibitions together, grassroots punk gigs in hybrid cafés like Tulang Panggung, and international noise gatherings such as SKOOM 0.4, which brought together local noise organizers like Indra Menus alongside experimental artists from Japan, Switzerland, the Philippines, and across Indonesia. Here, music spills across independent spaces, bars, cafés, and everyday streets, overlapping with visual art, youth communities, and the daily workings of the city.</p>
+      <!-- 四張圖正方形平行並排（田野檔案） -->
+<div style="display: flex; gap: 16px; justify-content: center; align-items: flex-start; margin: 24px 0;">
+
+  <!-- 第 1 張 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="yesnoshop.jpg" alt="Yes No Shop 海報" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;"></div>
+  </div>
+
+  <!-- 第 2 張 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="arcadaz.jpg" alt="Arcadaz 海報" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;"></div>
+  </div>
+
+  <!-- 第 3 張 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="skoom.jpg" alt="SKOOM 0.4 海報" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;"></div>
+  </div>
+
+  <!-- 第 4 張 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="tulangpanggung.jpg" alt="Tulang Panggung Vol.1 海報" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;"></div>
+  </div>
+</div>
+      <div class="jogja-img-note">Field Archive — Event flyers circulating in Yogyakarta during our stay (Feb 2025).</div>
+
+<p>We also organized an experimental sound performance at Galeri Lorong. Inside that doorless, semi-open space where sound cannot be fully sealed off, our performance mixed naturally with the night air and street noise outside—allowing us to step beyond simple observation and take part directly in the city’s ongoing sonic life.</p>
+
+<!-- 兩張圖平行並排 -->
+<div style="display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin: 20px 0;">
+  
+  <!-- 左邊的圖 -->
+  <div style="flex: 1; text-align: center;">
+    <img src="mu1.jpg" alt="空間照片 2" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;">Local Yogyakarta sound artist Andreas joined the performance, weaving his sound into the space’s ambient noise.</div>
+  </div>
+
+  <!-- 右邊的圖（記得換掉下面的檔名和圖說） -->
+  <div style="flex: 1; text-align: center;">
+    <img src="mu2.jpg" alt="空間照片 3" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block;">
+    <div class="jogja-img-note" style="margin-top: 8px;">Event key visual by HUANG Jia-Yi.</div>
+  </div>
+</div>
+
+<p>In Yogyakarta, sound rarely stays sealed inside a soundproof box. From the ambient sounds around Ramadan and the city’s scattered underground gigs, to the night we opened up Galeri Lorong for a live performance with local sound artist Andreas, the city itself functions as a fluid, ongoing site for sonic experimentation.</p>
+
+
+    </div>
+  </div>
+
+
+
+
+<div id="work4" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Book Review: <i>Artificial Darkness</i> — “Dispositif” and Its Strategies of Visibility</div>
+      <div class="modal-meta">《人造黑暗》書評—「部署」與其可見策略 ｜ Taiwan Association of Cultural Policy Studies (TACPS), Vol. 4, No. 1 ｜ Published 2025.05.16</div>
+      <p>
+        In <i>Artificial Darkness: An Obscure History of Modern Art and Media</i> (2018), Noam M. Elcott traces how artificially produced darkness evolved from an ancient metaphor for absence and chaos into a modern technological condition for generating images and disciplining bodies. Rather than obscuring sight, controlled darkness—from black screens and traps to theaters—became a vital condition of visibility. This review examines Elcott’s historical genealogy of artificial darkness and its role in shaping modern art, media, and subjectivity.
+      </p>
+      <p style="margin-top: 20px;">
+        <a href="https://tacps.tw/journal-articles-zh/issue-4-1-5-zh/" target="_blank" rel="noopener noreferrer"
+           style="display: inline-block; border: 1px solid #161616; padding: 8px 18px; text-decoration: none; color: #161616; font-size: 13px; letter-spacing: 0.08em;">
+          Read Full Text  ↗
+        </a>
+      </p>
+    </div>
+  </div>
+
+
+  <div id="work5" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">作品 5：標題名稱</div>
+      <div class="modal-meta">2026 ｜ 年份與媒材</div>
+      <p>這裡填寫作品 5 的介紹。</p>
+    </div>
+  </div>
+<!-- ===== 5 隻怪獸自己的獨立頁面 ===== -->
+  <div id="monster1" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Sphinx / Percussionist</div>
+      <div class="modal-meta">上上籤 Great Blessing</div>
+      <p>You will be lucky today. Turn left at three intersections—the coat color of the first pedestrian you see is your lucky color today.</p>
+    </div>
+  </div>
+
+  <div id="monster2" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Two-headed Zebra / Moon-lute</div>
+      <div class="modal-meta">上吉 Rising Luck</div>
+      <p>Someone will give you something small today. Take the opposite direction from what you usually do—the first shop sign you notice holds a good omen.</p>
+    </div>
+  </div>
+
+  <div id="monster3" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Giant Bird Monster / 36-reed Keyed Sheng</div>
+      <div class="modal-meta">中平 Neutral Omen</div>
+      <p>A song you haven't heard in years will find you today. Look up at the nearest balcony—whatever hangs there brings you calm.</p>
+    </div>
+  </div>
+
+  <div id="monster4" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Three headed bird Monster / Suona</div>
+      <div class="modal-meta">中下 Minor Caution</div>
+      <p>Do not hesitate today. Count three crosswalks ahead—if you catch the green light without running, make a wish.</p>
+    </div>
+  </div>
+
+  <div id="monster5" class="modal" onclick="closeAll()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close-btn" onclick="closeAll()">×</span>
+      <div class="modal-title">Cynocephalus / Three-stringed lute</div>
+      <div class="modal-meta">中平 Neutral Omen</div>
+      <p>Wanders near convenience stores after midnight. You will find something you thought you lost. The last digit of the next receipt you get is your lucky number today.</p>
+    </div>
+  </div>
+  <script>
+  
+function openModal(id) { closeAll(); document.getElementById(id).style.display = 'flex'; }
+    function closeAll() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+
+    // ===== 移動怪獸時的聲音引擎（Web Audio API） =====
+    let audioCtx = null;
+    let lastSoundTime = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // 播放一聲短促的紙偶／木頭摩擦與低頻微響（會隨移動速度微調音高）
+   // 為 5 隻怪獸設定不同的基礎音高（數字越小越低沉、越大越高亢）
+    const monsterPitches = {
+      m1: 110,  // 低音 A2（沉穩木質共鳴）
+      m2: 155,  // D3
+      m3: 208,  // G#3
+      m4: 277,  // C#4
+      m5: 370   // F#4（清脆高音）
+    };
+
+    function playDragSound(speed = 1, monsterId = 'm1') {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth'; // 溫暖厚實的紙偶共鳴聲，想響亮刺耳點可換 'sawtooth'
+      const pitch = monsterPitches[monsterId] || 160;
+      const baseFreq = pitch + Math.min(speed * 3.5, 90);
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.1);
+
+      gain.gain.setValueAtTime(0.85, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+    // ===== 拖曳與點擊邏輯 =====
+    // ===== 拖曳、放開後慢慢飄回原位、點擊開視窗 =====
+    document.querySelectorAll('.creature').forEach(el => {
+      let isDragging = false, hasMoved = false, startX, startY, initialLeft, initialTop;
+      let homeLeft, homeTop; // 用來記住這隻怪獸原本的「家」
+
+      el.addEventListener('mousedown', e => {
+        initAudio();
+        isDragging = true; hasMoved = false; startX = e.clientX; startY = e.clientY;
+
+        // 抓下去時立刻取消「飄回」動畫，才能跟著滑鼠順暢移動
+        el.style.transition = 'none';
+
+        const rect = el.getBoundingClientRect();
+        // 第一次抓取時，記下它原本的位置當作終點
+        if (homeLeft === undefined) {
+          homeLeft = rect.left;
+          homeTop = rect.top;
+        }
+
+        el.style.left = rect.left + 'px'; el.style.top = rect.top + 'px';
+        el.style.bottom = 'auto'; el.style.right = 'auto';
+        initialLeft = rect.left; initialTop = rect.top;
+        playDragSound(2, el.id);
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+        el.style.left = (initialLeft + dx) + 'px';
+        el.style.top = (initialTop + dy) + 'px';
+
+        const nowMs = Date.now();
+        if (nowMs - lastSoundTime > 70) {
+          const speed = Math.hypot(e.movementX || 0, e.movementY || 0);
+          playDragSound(speed, el.id);
+          lastSoundTime = nowMs;
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!hasMoved) {
+          openModal(el.dataset.modal);
+        } else {
+          // 放開滑鼠後：用 2.5 秒慢慢飄回原位（想更慢就把 2.5s 改成 4s 或 5s）
+          el.style.transition = 'left 2.5s ease-out, top 2.5s ease-out';
+          el.style.left = homeLeft + 'px';
+          el.style.top = homeTop + 'px';
+        }
+      });
+    });
+// 點縮圖放大
+    function zoomSketch(src) {
+      const lb = document.getElementById('sketchLightbox');
+      const img = document.getElementById('sketchLightboxImg');
+      img.src = src;
+      lb.style.display = 'flex';
+    }
+
+    // 再點一次縮小回去
+    function closeSketchLightbox() {
+      document.getElementById('sketchLightbox').style.display = 'none';
+    }
+const customCursor = document.getElementById('customCursor');
+    window.addEventListener('mousemove', e => {
+      customCursor.style.left = e.clientX + 'px';
+      customCursor.style.top = e.clientY + 'px';
+    });
+// ===== 日惹三張置中 + 點擊開啟空間解說（無循環） =====
+const jogjaTrack = document.getElementById('jogjaTrack');
+
+(function initJogjaClick() {
+  const slides = Array.from(jogjaTrack.querySelectorAll('.jogja-slide'));
+  slides.forEach(slide => {
+    slide.addEventListener('click', () => openJogjaLightbox(slide));
+  });
+})();
+
+function openJogjaLightbox(slide) {
+  const pageId = slide.dataset.page;
+  if (!pageId) return;
+  const page = document.getElementById(pageId);
+  if (page) {
+    page.style.display = 'block';
+    page.scrollTop = 0;
+  }
+}
+
+function closeJogjaPage() {
+  document.querySelectorAll('.jogja-page').forEach(p => p.style.display = 'none');
+}
+
+window.addEventListener('keydown', e => {
+  const lb = document.getElementById('jogjaLightbox');
+  if (lb && lb.style.display === 'flex' && e.key === 'Escape') {
+    closeJogjaLightbox();
+    return;
+  }
+  if (document.getElementById('work2').style.display !== 'flex') return;
+  if (e.key === 'Escape') openModal('works');
+});
+
+
+// 按左右箭頭快速滑動 Resonance 圖片列
+    function scrollResRow(rowId, direction) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      row.scrollBy({
+        left: direction * 300, // 每次點擊滑動的距離，想滑更快就改 450
+        behavior: 'smooth'
+      });
+    }
+
+// 複製 Email 並顯示已複製提示
+    function copyEmail() {
+      const email = 'joyjoy880813@gmail.com';
+      navigator.clipboard.writeText(email).then(() => {
+        const btn = document.getElementById('copyEmailBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.textContent = 'Copy Email';
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
